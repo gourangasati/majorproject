@@ -9,10 +9,11 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from redis.asyncio import Redis
 
 from responder import __version__
@@ -111,6 +112,10 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.include_router(router)
+
+    @app.get("/", include_in_schema=False)
+    async def ui() -> FileResponse:
+        return FileResponse(Path(__file__).parent / "ui" / "index.html", media_type="text/html")
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
