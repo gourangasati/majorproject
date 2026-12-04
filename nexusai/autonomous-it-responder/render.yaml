@@ -1,0 +1,45 @@
+# Render Blueprint: web service (Dockerfile) + managed Redis-compatible Key Value store.
+# Kafka/Redpanda and Qdrant are replaced by the in-process queue and embedded Qdrant,
+# so this is a single-instance demo deployment. SQLite lives on ephemeral disk.
+services:
+  - type: web
+    name: autonomous-it-responder
+    runtime: docker
+    rootDir: nexusai/autonomous-it-responder
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: API_PORT
+        value: "10000"
+      - key: QUEUE_BACKEND
+        value: memory
+      - key: QDRANT_URL
+        value: ":memory:"
+      - key: RUNBOOK_DIR
+        value: /app/data/runbooks
+      - key: ITSM_DB_PATH
+        value: /app/var/itsm.db
+      - key: AUDIT_DB_PATH
+        value: /app/var/audit.db
+      - key: OPS_DB_PATH
+        value: /app/var/ops.db
+      - key: MOCK_LLM
+        value: "true"
+      - key: A2A_HMAC_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: responder-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: responder-redis
+    plan: free
+    ipAllowList: []   # internal connections only
+    maxmemoryPolicy: noeviction
