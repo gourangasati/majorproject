@@ -5,7 +5,6 @@ services:
   - type: web
     name: autonomous-it-responder
     runtime: docker
-    rootDir: nexusai/autonomous-it-responder
     dockerfilePath: ./nexusai/autonomous-it-responder/Dockerfile
     dockerContext: ./nexusai/autonomous-it-responder
     plan: free
